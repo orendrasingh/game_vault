@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ game.title }} | Games Host{% endblock %}
+{% block meta_description %}{{ game.description|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ game.title }}{% endblock %}
+{% block og_description %}{{ game.description|truncatechars:200 }}{% endblock %}
+
+{% block content %}
+<section class="stream-hero" style="background-image: linear-gradient(92deg, rgba(2, 6, 15, 0.94) 24%, rgba(2, 6, 15, 0.34) 68%, rgba(2, 6, 15, 0.76) 100%), url('{% if game.banner_image %}{{ game.banner_image.url }}{% else %}{% static 'img/default-banner.svg' %}{% endif %}');">
+    <div class="stream-overlay">
+        <div class="stream-left-rail">
+            <h1>{{ game.title }}</h1>
+
+            {% if selected_version %}
+                <a class="stream-play-btn" href="{% url 'games:play_version' game.slug selected_version.id %}">▶ Play {{ selected_version.version_label }}</a>
+            {% else %}
+                <span class="stream-play-btn disabled">No Active Version</span>
+            {% endif %}
+
+            <form method="post" action="{% url 'games:like_game' game.slug %}" class="stream-like-form">
+                {% csrf_token %}
+                <button type="submit" class="stream-icon-btn">❤ Like</button>
+            </form>
+
+            <p class="stream-included">{{ likes_count }} likes • Included in Vault</p>
+        </div>
+
+        <div class="stream-main-copy">
+            <p class="stream-description">{{ game.description|truncatechars:420 }}</p>
+            <div class="stream-meta">
+                <span>{{ game.get_category_display }}</span>
+                <span>{{ game.rating }}/10</span>
+                <span>{{ game.get_suitable_for_display }}</span>
+                <span>{{ versions|length }} versions</span>
+            </div>
+
+            <p class="stream-version-title">Select Version</p>
+            <div class="stream-version-row">
+                {% for version in versions %}
+                    <a class="version-chip {% if selected_version and selected_version.id == version.id %}active{% endif %}" href="{% url 'games:game_detail' game.slug %}?v={{ version.id }}">{{ version.version_label }}</a>
+                {% empty %}
+                    <span class="empty-state">No active versions available.</span>
+                {% endfor %}
+            </div>
+
+            {% if selected_version and selected_version.release_notes %}
+                <p class="release-note">{{ selected_version.release_notes }}</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="stream-tabs">
+    <a class="tab active" href="#comments">Communities</a>
+</section>
+
+<section id="details" class="version-block">
+    <h2>Game Details</h2>
+    <div class="meta-row">
+        <span>Genre: {{ game.get_category_display }}</span>
+        <span>Audience: {{ game.get_suitable_for_display }}</span>
+        <span>Rating: {{ game.rating }}/10</span>
+    </div>
+</section>
+
+<section id="comments" class="comments-area">
+    <h2>Communities</h2>
+    <form method="post" action="{% url 'games:comment_game' game.slug %}" class="comment-form">
+        {% csrf_token %}
+        {{ comment_form.non_field_errors }}
+        <label for="id_author_name">Name</label>
+        {{ comment_form.author_name }}
+        {{ comment_form.author_name.errors }}
+        <label for="id_comment">Comment</label>
+        {{ comment_form.comment }}
+        {{ comment_form.comment.errors }}
+        <button type="submit" class="secondary-btn">Post Comment</button>
+    </form>
+
+    <div class="comment-list">
+        {% for comment in visible_comments %}
+            <article class="comment-item">
+                <h4>{{ comment.author_name }}</h4>
+                <p>{{ comment.comment }}</p>
+                <small>{{ comment.created_at|date:'M d, Y H:i' }}</small>
+            </article>
+        {% empty %}
+            <p class="empty-state">Be the first to comment.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Games Host | Discover Games{% endblock %}
+{% block meta_description %}Explore game tiles, open different versions, and play browser-based games instantly.{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Play. Switch Versions. Repeat.</h1>
+        <p>Host game links or HTML builds and launch any version with one click.</p>
+    </div>
+</section>
+
+<section class="section-head">
+    <h2>All Games</h2>
+    <p>{{ page_obj.paginator.count }} titles in the vault</p>
+</section>
+
+<section class="grid-tiles">
+    {% for game in games %}
+        <article class="game-tile">
+            <a href="{{ game.get_absolute_url }}">
+                {% if game.tile_image %}
+                    <img src="{{ game.tile_image.url }}" alt="{{ game.title }} tile image" />
+                {% else %}
+                    <img src="{% static 'img/default-tile.svg' %}" alt="Default game tile" />
+                {% endif %}
+                <div class="tile-overlay">
+                    <h3>{{ game.title }}</h3>
+                    <p>{{ game.description|truncatechars:110 }}</p>
+                    <div class="meta-row">
+                        <span>{{ game.get_category_display }}</span>
+                        <span>{{ game.rating }}/10</span>
+                        <span>{{ game.version_count }} versions</span>
+                    </div>
+                </div>
+            </a>
+        </article>
+    {% empty %}
+        <p class="empty-state">No games published yet. Add your first title and it will show up here.</p>
+    {% endfor %}
+</section>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+    {% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Next</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

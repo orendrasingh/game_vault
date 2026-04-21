@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Games Host{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}A curated library of browser games with versioned play options.{% endblock %}" />
+    <meta property="og:title" content="{% block og_title %}Games Host{% endblock %}" />
+    <meta property="og:description" content="{% block og_description %}Play browser games and switch between versions instantly.{% endblock %}" />
+    <meta property="og:type" content="website" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="{{ request.build_absolute_uri }}" />
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'games:home' %}">GAME VAULT</a>
+        <nav>
+            <a href="{% url 'games:home' %}">Browse</a>
+        </nav>
+    </header>
+
+    {% if messages %}
+        <section class="alerts">
+            {% for message in messages %}
+                <div class="alert {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>Built with Django for hosting HTML and link-based game versions.</p>
+        <div class="footer-links">
+            <a href="https://github.com/orendrasingh/game_vault" target="_blank" rel="noopener noreferrer">Open Source</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </div>
+    </footer>
+</body>
+</html>

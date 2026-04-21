@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Play {{ game.title }} - {{ selected_version.version_label }}{% endblock %}
+{% block meta_description %}Play {{ game.title }} and switch between available versions instantly.{% endblock %}
+
+{% block content %}
+<section class="play-shell play-shell-wide">
+    <header class="play-header play-header-wide">
+        <h1>{{ game.title }}</h1>
+        <div class="version-list">
+            <span class="play-version-label">Switch to a different version:</span>
+            {% for version in versions %}
+                <a class="version-chip {% if version.id == selected_version.id %}active{% endif %}" href="{% url 'games:play_version' game.slug version.id %}">
+                    {{ version.version_label }}
+                </a>
+            {% endfor %}
+        </div>
+    </header>
+    <div class="player-container player-container-wide">
+        <iframe title="{{ game.title }}" src="{{ selected_version.html_file.url }}" allowfullscreen loading="lazy"></iframe>
+    </div>
+</section>
+{% endblock %}
